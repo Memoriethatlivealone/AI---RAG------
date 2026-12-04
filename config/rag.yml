@@ -1,0 +1,19 @@
+# ============================================================
+# RAG 模型配置：对话模型 + 向量模型
+# 由 utils/config_handler.py 的 load_rag_config() 加载（模块级变量 rag_conf），
+# 实际消费方是 model/factory.py（ChatModelFactory / EmbeddingsFactory）。
+# API Key 与 Base URL 不在本文件，统一放在项目根目录的 .env
+# （OPENAI_API_KEY / OPENAI_BASE_URL，由 config_handler 通过 python-dotenv 加载）。
+# ============================================================
+
+# 对话模型名：原样传给 ChatOpenAI(model=...)（见 model/factory.py），
+# 智能体思考、RAG 总结、报告生成全部使用该模型
+# 模型名需与 OPENAI_BASE_URL 对应服务商支持的模型一致
+chat_model_name: deepseek-v4.1-flash
+# 向量（Embedding）模型名：原样传给 HuggingFaceEmbeddings(model_name=...)（见 model/factory.py）
+# factory.py 中设置了 model_kwargs={"local_files_only": True}：只读本地缓存、不联网下载，
+# 因此更换模型前必须先把模型下载到 HuggingFace 缓存，否则项目启动即报错。
+# 注意：更换向量模型会改变向量维度与分布，与已有 Chroma 向量库（chroma_db/）不兼容，
+# 需清空旧库并对 data/ 下的知识库重新入库（参见 config/chroma.yml 中的迁移说明）。
+# 本地中文向量模型（HuggingFace 缓存中已下载，约 91MB，输出 512 维）
+embedding_model_name: BAAI/bge-small-zh-v1.5

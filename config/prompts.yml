@@ -1,0 +1,46 @@
+
+# ============================================================
+# 提示词配置：提示词文件路径 + 模板变量
+# 由 utils/config_handler.py 的 load_prompts_config() 加载（模块级变量 prompts_conf），
+# 实际消费方是 utils/prompt_loader.py。路径均相对项目根目录，
+# 代码中经 get_abs_path 转绝对路径；提示词正文在 prompts/*.txt，本文件只存路径与变量。
+# ============================================================
+
+# ReAct 主系统提示词路径：被 prompt_loader.load_system_prompts() 读取，
+# 消费方是 agent/react_agent.py（创建 Agent 时的 system_prompt）
+# 和 agent/tools/middleware.py（非报告场景动态注入的提示词）
+main_prompt_path: prompts/main_prompt.txt
+# RAG 检索总结提示词路径：被 prompt_loader.load_rag_prompts() 读取，
+# 消费方是 rag/rag_service.py；模板中的 {context}、{input} 不在下方 variables 中，
+# 加载时会被原样保留，由 RAG 运行时再注入检索结果与用户问题
+rag_summarize_prompt_path: prompts/rag_summarize.txt
+# 报告生成提示词路径：被 prompt_loader.load_report_prompts() 读取，
+# 消费方是 agent/tools/middleware.py（识别到报告生成场景时，把系统提示词动态切换为它）
+report_prompt_path: prompts/report_prompt.txt
+
+# 渲染机制：utils/prompt_loader.py 的 _render_prompt() 用这里的键值
+# 替换提示词模板中的 {变量名} 占位符；只在加载提示词时做一次字符串替换，
+# 未在此定义的占位符（如 {context}、{input}）会原样保留，留给运行时再填充。
+# 提示词模板变量（按需修改即可快速切换业务领域、品牌、风格等）
+variables:
+  # 产品全称：用于 main_prompt.txt 开头「你是{product_full_name}的专业智能客服」
+  product_full_name: 扫地机器人和扫拖一体机器人
+  # 产品简称：用于 main_prompt.txt 中描述思考过程需贴合的使用场景
+  product_short_name: 扫地机器人
+  # 产品品类：main_prompt.txt 与 report_prompt.txt 共用，决定工具检索与报告围绕的品类
+  product_type: 扫地/扫拖机器人
+  # 允许的最大工具调用次数：仅作为文本注入 main_prompt.txt 的措辞
+  # （「若{max_tool_calls}次工具调用后仍信息不足……」）
+  # 注意：代码中没有任何真正的次数限制逻辑，改它只改变提示词描述，
+  # 并不会硬性约束 ReAct 的工具调用循环次数
+  max_tool_calls: 5
+  # 兜底回复语：用于 main_prompt.txt，多次工具调用仍信息不足时原样回复给用户
+  fallback_reply: 我不知道
+  # 回答语言：rag_summarize.txt 与 report_prompt.txt 共用
+  language: 中文
+  # RAG 总结的语气风格要求：用于 rag_summarize.txt
+  rag_tone: 客观、简洁，不冗余
+  # 报告输出格式：用于 report_prompt.txt
+  report_format: MarkDown
+  # 报告标题：用于 report_prompt.txt，更换品牌/业务方时需同步修改
+  report_title: 黑马程序员扫地机器人使用情况报告与保养建议

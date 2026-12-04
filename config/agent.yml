@@ -1,0 +1,13 @@
+# ============================================================
+# ReAct 智能体（Agent）相关配置
+# 由 utils/config_handler.py 的 load_agent_config() 加载（模块级变量 agent_conf），
+# 在 import utils.config_handler 时即完成读取；目前仅被 agent/tools/agent_tools.py 使用。
+# ============================================================
+
+# 外部业务数据 CSV 的路径（相对项目根目录，代码中经 get_abs_path 转为绝对路径）
+# 消费方：agent/tools/agent_tools.py 的 generate_external_data()（agent_conf["external_data_path"]），
+# 作为 fetch_external_data 工具的数据源，加载后按「用户ID -> 月份 -> 使用记录」组织在内存中。
+# 注意：解析逻辑是硬编码的 line.split(",") 并固定取前 6 列
+# （用户ID, 特征, 清洁效率, 耗材, 对比, 时间），更换数据文件时必须保持相同列结构；
+# 且字段内若含英文逗号会被错误切分（解析未处理引号包裹字段的情况）。
+external_data_path: data/external/records.csv
