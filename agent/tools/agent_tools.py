@@ -15,6 +15,7 @@ Agent 工具集模块：定义 ReAct 智能体可调用的全部工具（由 age
 导入时的副作用：模块级实例化 RagSummarizeService（加载 Chroma 向量库、
 Embedding 模型并初始化 RAG 总结链路），首次 import 本模块开销较大。
 """
+
 import os
 from utils.logger_handler import logger
 from langchain_core.tools import tool
@@ -27,9 +28,32 @@ from utils.path_tool import get_abs_path
 rag = RagSummarizeService()
 
 # Mock 数据池：预置的用户 ID / 月份，供 Mock 工具随机抽取，用来模拟真实系统的返回值
-user_ids = ["1001", "1002", "1003", "1004", "1005", "1006", "1007", "1008", "1009", "1010",]
-month_arr = ["2025-01", "2025-02", "2025-03", "2025-04", "2025-05", "2025-06",
-             "2025-07", "2025-08", "2025-09", "2025-10", "2025-11", "2025-12", ]
+user_ids = [
+    "1001",
+    "1002",
+    "1003",
+    "1004",
+    "1005",
+    "1006",
+    "1007",
+    "1008",
+    "1009",
+    "1010",
+]
+month_arr = [
+    "2025-01",
+    "2025-02",
+    "2025-03",
+    "2025-04",
+    "2025-05",
+    "2025-06",
+    "2025-07",
+    "2025-08",
+    "2025-09",
+    "2025-10",
+    "2025-11",
+    "2025-12",
+]
 
 # 外部数据内存缓存：{user_id: {月份: {指标...}}}，由 generate_external_data 惰性填充一次
 external_data = {}
@@ -144,7 +168,9 @@ def generate_external_data():
                 }
 
 
-@tool(description="从外部系统中获取指定用户在指定月份的使用记录，以纯字符串形式返回， 如果未检索到返回空字符串")
+@tool(
+    description="从外部系统中获取指定用户在指定月份的使用记录，以纯字符串形式返回， 如果未检索到返回空字符串"
+)
 def fetch_external_data(user_id: str, month: str) -> str:
     """查询指定用户在指定月份的使用记录。
 
@@ -163,11 +189,15 @@ def fetch_external_data(user_id: str, month: str) -> str:
         return external_data[user_id][month]
     except KeyError:
         # user_id 不存在或该用户该月无记录都会走到这里，统一按「未检索到」处理
-        logger.warning(f"[fetch_external_data]未能检索到用户：{user_id}在{month}的使用记录数据")
+        logger.warning(
+            f"[fetch_external_data]未能检索到用户：{user_id}在{month}的使用记录数据"
+        )
         return ""
 
 
-@tool(description="无入参，无返回值，调用后触发中间件自动为报告生成的场景动态注入上下文信息，为后续提示词切换提供上下文信息")
+@tool(
+    description="无入参，无返回值，调用后触发中间件自动为报告生成的场景动态注入上下文信息，为后续提示词切换提供上下文信息"
+)
 def fill_context_for_report():
     """报告场景的「信号」工具：函数体本身没有业务逻辑。
 

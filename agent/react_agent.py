@@ -49,7 +49,7 @@ class ReactAgent:
                    get_current_month, fetch_external_data, fill_context_for_report],
             middleware=[monitor_tool, log_before_model, report_prompt_switch],
         )
-
+#流式执行
     def execute_stream(self, query: str):
         """以流式方式执行智能体，逐 chunk 产出「当前最新消息」的正文。
 
