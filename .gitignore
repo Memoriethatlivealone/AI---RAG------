@@ -18,3 +18,7 @@ md5*.text
 
 # 运行日志
 logs/
+
+# 前端（Vue + Vite）
+frontend/node_modules/
+frontend/dist/
